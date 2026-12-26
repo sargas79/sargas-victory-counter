@@ -295,6 +295,22 @@ export class VictoryCounterPanel extends HandlebarsApplicationMixin(ApplicationV
     return super.setPosition(clampToMinimum(position, BOUNDS));
   }
 
+  /**
+   * Hold the panel's scroll position across a re-render.
+   *
+   * Foundry hands focus back to the control that had it, and focusing scrolls
+   * that control into view. The scroll container is the window's content area,
+   * which sits outside the rendered part, so `scrollable` cannot cover it.
+   * Without this, a change made elsewhere would pull the GM back to whichever
+   * button they last pressed.
+   * @override
+   */
+  _replaceHTML(result, content, options) {
+    const { scrollTop, scrollLeft } = content;
+    super._replaceHTML(result, content, options);
+    Object.assign(content, { scrollTop, scrollLeft });
+  }
+
   /** @override */
   _onRender(context, options) {
     super._onRender(context, options);

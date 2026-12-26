@@ -372,6 +372,10 @@ export class VictoryCounterOverlay extends HandlebarsApplicationMixin(Applicatio
       chip.addEventListener("click", (event) => step(event, 1, chip));
 
       chip.addEventListener("mousedown", (event) => {
+        // Keep a mouse press from focusing the chip. Focus now survives the
+        // re-render, and a focused chip claims the arrow keys, which the GM
+        // expects to move the selected token. Tabbing to it still works.
+        event.preventDefault();
         if (event.button !== 2) return;
         return step(event, -1, chip);
       });
