@@ -495,14 +495,16 @@ setting, and deletes nothing. See the
 Run these in a v14 world under any system. Everything except the two-client
 checks can be done in a single GM session.
 
-**Upgrading from the PF2e-only build**
+**Upgrading from a previous module id**
 
-1. In a world that ran the PF2e build as `pf2e-victory-counter`, disable that
-   module, install this one and reload as GM. The existing tracks appear, a
+1. In a world that ran the module as `victory-counter` (1.0.5 to 2.4.0) or as
+   `pf2e-victory-counter` (before 1.0.5), disable the old module, install this one and reload as GM. The existing tracks appear, a
    notification reports how many were imported, and the old module's settings
    are still present in the world database untouched.
 2. Reload again. No second import notification, and the tracks are unchanged.
-3. In a world that has never had the old module, confirm the import is silent
+2a. In a world holding data under both old ids, the `victory-counter` tracks are
+    the ones imported, and if that list is empty nothing is.
+3. In a world that has never had an old module, confirm the import is silent
    and the world starts with no tracks.
 
 **Migration**
@@ -686,11 +688,13 @@ preferences. It never creates, updates or deletes Actors, Items, Scenes,
 Journals, Effects or any other world document, and it never touches any game
 system's data. Disabling or uninstalling the module leaves your world unchanged.
 
-Upgrading from the PF2e-only build reads the old `pf2e-victory-counter`
-settings once and copies the tracks across. It never writes to or deletes the
-old namespace, so reinstalling that build recovers the original world as it
-was. Per-user display preferences (anchor, width, scale, collapsed state) are
-not carried over and are simply set again on first use.
+Upgrading from a build under an old module id (`victory-counter`, or
+`pf2e-victory-counter` before 1.0.5) reads that build's settings once and copies
+the tracks across. It never writes to or deletes the old namespace, so
+reinstalling that build recovers the original world as it was. World options
+(progress rings, overshoot, chat posting) and per-user display preferences
+(anchor, width, scale, collapsed state) are not carried over and need setting
+again.
 
 ## Compatibility
 

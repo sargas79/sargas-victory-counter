@@ -6,14 +6,21 @@
 export const MODULE_ID = "sargas-victory-counter";
 
 /**
- * The id this module shipped under up to and including 3.x, when it was
- * packaged as a Pathfinder 2e-only module.
+ * Every id this module has shipped under before, **newest first**.
  *
- * Foundry namespaces settings by module id, so a world that used the old build
- * still holds its tracks under this id. It is read exactly once, by the
- * one-time import in `migration.js`, and never written to.
+ * - `victory-counter`: 1.0.5 up to and including 2.4.0.
+ * - `pf2e-victory-counter`: before 1.0.5, as a Pathfinder 2e-only module.
+ *
+ * Foundry namespaces settings by module id, so a world that used an old build
+ * still holds its tracks under that id. They are read exactly once, by the
+ * one-time import in `migration.js`, and never written to. The order matters:
+ * a world that lived through both renames holds two copies, and the older one
+ * is stale.
  */
-export const LEGACY_MODULE_ID = "pf2e-victory-counter";
+export const LEGACY_MODULE_IDS = Object.freeze([
+  "victory-counter",
+  "pf2e-victory-counter"
+]);
 
 /** Setting keys, namespaced under the module. */
 export const SETTINGS = Object.freeze({
@@ -26,8 +33,8 @@ export const SETTINGS = Object.freeze({
   /** World scope. Verbatim copy of the pre-migration track array, written once. */
   LEGACY_BACKUP: "legacyBackup",
   /**
-   * World scope. Whether the one-time import from the old `pf2e-victory-counter`
-   * module id has already run in this world. Set even when nothing was found,
+   * World scope. Whether the one-time import from the module's previous
+   * ids ({@link LEGACY_MODULE_IDS}) has already run in this world. Set even when nothing was found,
    * so the lookup happens once rather than on every load.
    */
   IMPORTED_LEGACY_MODULE: "importedLegacyModule",

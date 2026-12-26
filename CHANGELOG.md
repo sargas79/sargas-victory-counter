@@ -153,8 +153,10 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Breaking: the module id is now `sargas-victory-counter`.** Foundry treats it
   as a different module, so install it from the new manifest URL and disable the
-  old `victory-counter`. Tracks and settings stored under the old id are not
-  carried over. Macros must use
+  old `victory-counter`. The one-time import now reads `victory-counter` first
+  and `pf2e-victory-counter` second, so existing tracks are carried over the
+  first time a GM loads the world, and the old data is left untouched. World
+  options and per-user display preferences are not carried over. Macros must use
   `game.modules.get("sargas-victory-counter").api`.
 - **Schema 5.** Purely additive over schema 4 and invisible on load: every
   existing track gains `display: "standard"` and an empty `runes` array, which is
