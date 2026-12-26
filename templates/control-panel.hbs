@@ -481,13 +481,15 @@
 
     <div class="pvc-stepper">
       <span class="pvc-stepper-label">{{#if threshold}}{{localize "PVC.Value"}}{{else}}{{localize "PVC.Progress"}}{{/if}}</span>
-      <button type="button" data-action="adjustTrack" data-id="{{id}}" data-delta="-1"
+      <button type="button" id="pvc-decrease-{{id}}"
+              data-action="adjustTrack" data-id="{{id}}" data-delta="-1"
               data-tooltip="{{localize 'PVC.Action.DecreaseHint'}}"
               aria-label="{{localize 'PVC.Action.DecreaseHint'}}">
         <i class="fa-solid fa-minus" aria-hidden="true"></i>
       </button>
       <span class="pvc-stepper-value">{{#if threshold}}{{current}}{{else}}{{current}} / {{target}}{{/if}}</span>
-      <button type="button" data-action="adjustTrack" data-id="{{id}}" data-delta="1"
+      <button type="button" id="pvc-increase-{{id}}"
+              data-action="adjustTrack" data-id="{{id}}" data-delta="1"
               data-tooltip="{{localize 'PVC.Action.IncreaseHint'}}"
               aria-label="{{localize 'PVC.Action.IncreaseHint'}}">
         <i class="fa-solid fa-plus" aria-hidden="true"></i>
@@ -495,7 +497,7 @@
     </div>
 
     <footer class="pvc-panel-actions">
-      <button type="button" data-action="resetProgress" data-id="{{id}}">
+      <button type="button" id="pvc-reset-{{id}}" data-action="resetProgress" data-id="{{id}}">
         <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
         {{#if threshold}}{{localize "PVC.Panel.ResetToStart"}}{{else}}{{localize "PVC.Panel.ResetProgress"}}{{/if}}
       </button>
@@ -508,7 +510,7 @@
   </div>
 
   <footer class="pvc-panel-actions">
-    <button type="button" data-action="undoChange" {{disabled (not canUndo)}}>
+    <button type="button" id="pvc-undo" data-action="undoChange" {{disabled (not canUndo)}}>
       <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{localize "PVC.Panel.Undo"}}
     </button>
   </footer>

@@ -151,6 +151,13 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Breaking: the module id is now `sargas-victory-counter`.** Foundry treats it
+  as a different module, so install it from the new manifest URL and disable the
+  old `victory-counter`. The one-time import now reads `victory-counter` first
+  and `pf2e-victory-counter` second, so existing tracks are carried over the
+  first time a GM loads the world, and the old data is left untouched. World
+  options and per-user display preferences are not carried over. Macros must use
+  `game.modules.get("sargas-victory-counter").api`.
 - **Schema 5.** Purely additive over schema 4 and invisible on load: every
   existing track gains `display: "standard"` and an empty `runes` array, which is
   exactly how it was already being drawn. Nothing needed reinterpreting, so there
@@ -188,6 +195,13 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Changing a counter threw the HUD back to the top of the list.** With enough
+  tracks open to scroll, every plus, minus or typed value redrew the HUD at the
+  first track and dropped keyboard focus, so a GM working on a lower track had to
+  scroll back down after each click. The list now stays where it is and the
+  control just used keeps focus, in the HUD and the GM control panel. Collapsed
+  chips keep focus for keyboard users only, so clicking one never takes the arrow
+  keys away from the selected token.
 - **A step track drawn as a rune circle showed none of its step names.** The
   2.3.0 notes said a step circle "keeps its step name", but the seats were built
   from the target alone: they were called "Rune 1" … "Rune n", and the names the

@@ -13,8 +13,8 @@
  *    idempotent: re-running it against already-migrated data is a no-op.
  *
  * A third pass, {@link importLegacyModuleData}, runs before both of the above.
- * It carries a world's tracks over from the pre-1.0.5 `pf2e-victory-counter`
- * module id, which Foundry treats as a completely separate settings namespace.
+ * It carries a world's tracks over from the ids this module used
+ * to ship under, each of which Foundry treats as a separate settings namespace.
  *
  * Nothing here deletes a world flag, a setting, or a track record.
  *
@@ -22,7 +22,7 @@
  */
 
 import {
-  LEGACY_MODULE_ID,
+  LEGACY_MODULE_IDS,
   LIMITS,
   MODULE_ID,
   SCHEMA_VERSION,
@@ -71,27 +71,28 @@ function firstNumber(...values) {
 }
 
 /* -------------------------------------------- */
-/*  Import from the pre-1.0.5 module id           */
+/*  Import from a previous module id            */
 /* -------------------------------------------- */
 
 /**
- * Read a world-scoped setting belonging to the old module id.
+ * Read a world-scoped setting belonging to one of the old module ids.
  *
  * `game.settings.get` cannot be used: it only resolves keys that were
- * registered this session, and the 3.x module is not installed any more. The
+ * registered this session, and the old module is not installed any more. The
  * Setting documents themselves are still in the world database, so the value is
  * read straight out of the world settings collection instead.
  *
  * Read-only by construction — nothing in this file writes to the old namespace.
  *
+ * @param {string} moduleId The old module id to read from.
  * @param {string} key Unqualified setting key, e.g. `"tracks"`.
  * @returns {any} The stored value, or undefined when the setting was never written.
  */
-function readLegacyWorldSetting(key) {
+function readLegacyWorldSetting(moduleId, key) {
   const storage = game.settings?.storage?.get?.("world");
   if (!storage) return undefined;
 
-  const qualified = `${LEGACY_MODULE_ID}.${key}`;
+  const qualified = `${moduleId}.${key}`;
   const doc =
     storage.getSetting?.(qualified) ??
     (typeof storage.find === "function"
@@ -111,18 +112,19 @@ function readLegacyWorldSetting(key) {
 }
 
 /**
- * Copy track data over from the pre-1.0.5 `pf2e-victory-counter` module id, once
- * per world.
+ * Copy track data over from the most recent previous module id, once per world.
  *
- * Foundry namespaces settings by module id, so renaming the module to drop its
- * system prefix would otherwise present every existing world as empty. This
- * runs before {@link runMigration} and is deliberately conservative:
+ * Foundry namespaces settings by module id, so renaming the module would
+ * otherwise present every existing world as empty. This runs before
+ * {@link runMigration} and is deliberately conservative:
  *
  * - GM only, and exactly once — the latch is set even when nothing is found.
  * - Never overwrites: if this module already has tracks of its own, the import
  *   is skipped and only the latch is written.
+ * - Newest id wins, even when its list is empty: a GM who ended every track
+ *   under `victory-counter` must not get back the ones an older build left.
  * - Never deletes: the old settings are read and left exactly as they were, so
- *   reinstalling the 3.x module recovers the original world unchanged.
+ *   reinstalling the old module recovers the original world unchanged.
  *
  * @param {(raw: any) => object[]} sanitizeTracks Injected to avoid a circular
  *   import with the state layer.
@@ -162,14 +164,17 @@ export async function importLegacyModuleData(sanitizeTracks) {
     return false;
   }
 
-  const legacyTracks = readLegacyWorldSetting(SETTINGS.TRACKS);
-  if (!Array.isArray(legacyTracks) || !legacyTracks.length) {
-    log(`Legacy import: no data found under "${LEGACY_MODULE_ID}".`);
+  const source = LEGACY_MODULE_IDS.find((id) =>
+    Array.isArray(readLegacyWorldSetting(id, SETTINGS.TRACKS))
+  );
+  const legacyTracks = source ? readLegacyWorldSetting(source, SETTINGS.TRACKS) : [];
+  if (!legacyTracks.length) {
+    log("Legacy import: no tracks found under", source ?? LEGACY_MODULE_IDS.join(", "));
     await latch();
     return false;
   }
 
-  const legacySchema = Number(readLegacyWorldSetting(SETTINGS.SCHEMA)) || 0;
+  const legacySchema = Number(readLegacyWorldSetting(source, SETTINGS.SCHEMA)) || 0;
 
   // Back up the imported array verbatim before it is reshaped, for the same
   // reason the schema migration does: the source namespace is not ours to
@@ -181,7 +186,7 @@ export async function importLegacyModuleData(sanitizeTracks) {
         schema: legacySchema,
         tracks: foundry.utils.deepClone(legacyTracks),
         timestamp: Date.now(),
-        source: LEGACY_MODULE_ID
+        source
       });
     }
   } catch (err) {
@@ -204,7 +209,7 @@ export async function importLegacyModuleData(sanitizeTracks) {
   await latch();
 
   log("Legacy import summary", {
-    from: LEGACY_MODULE_ID,
+    from: source,
     schema: legacySchema,
     records: legacyTracks.length,
     imported: imported.length,
