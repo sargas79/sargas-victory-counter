@@ -188,6 +188,12 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Changing a counter threw the HUD back to the top of the list.** With enough
+  tracks open to scroll, every plus, minus or typed value redrew the HUD at the
+  first track and dropped keyboard focus, so a GM working on a lower track had to
+  scroll back down after each click. The list now stays where it is and the
+  control just used keeps focus, in the HUD, its collapsed chips and the GM
+  control panel.
 - **A step track drawn as a rune circle showed none of its step names.** The
   2.3.0 notes said a step circle "keeps its step name", but the seats were built
   from the target alone: they were called "Rune 1" … "Rune n", and the names the

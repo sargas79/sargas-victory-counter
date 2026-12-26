@@ -67,7 +67,13 @@ export class VictoryCounterOverlay extends HandlebarsApplicationMixin(Applicatio
 
   /** @override */
   static PARTS = {
-    main: { template: `modules/${MODULE_ID}/templates/overlay.hbs` }
+    main: {
+      template: `modules/${MODULE_ID}/templates/overlay.hbs`,
+      // Every change re-renders the HUD and replaces the grid element. Foundry
+      // carries the scroll offset across only for the selectors named here, and
+      // keyboard focus only for controls with an `id` (see the template).
+      scrollable: [".pvc-track-grid"]
+    }
   };
 
   /* ---------------------------------------- */
